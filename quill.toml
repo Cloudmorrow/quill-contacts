@@ -1,0 +1,101 @@
+# Contacts: everybody you keep in touch with. The server has an address
+# book everybody on it shares, each person has contacts of their own, and a
+# team can have a book of its own. A contact is the foundational `contact`:
+# the same people the CRM calls People, and the ones Mail offers in To as
+# you type. See CLAUDE.md for the format and the loop.
+
+[quill]
+id = "contacts"
+name = "Contacts"
+version = "1.0.0"
+summary = "Everybody you keep in touch with: an address book the whole server shares, contacts of your own, and books for a team; offered in Mail as you type."
+category = "personal"
+icon = "contacts"
+publisher = "Cloudmorrow"
+license = "AGPL-3.0-or-later"
+code = "quill.py"
+features = [
+  "Shared contacts: one address book everybody on the server sees and keeps up to date, there from the start",
+  "Your own contacts, seen by nobody else; and an address book for a team, shared with the people you name",
+  "Everything a contact has: name and nickname, company, job title and department, three emails, phone, mobile and work phone, home and work address, website, birthday, anniversary and notes",
+  "Favourites, a search over names, companies, emails and phone numbers, and every book or all of them at once",
+  "Mail offers your contacts in To, Cc and Bcc as you type their name: the contact goes in as their address",
+  "Bring contacts in from a phone, Google or Outlook by pasting their vCards; every one keeps its emails, phones and addresses",
+  "The same contacts as the CRM's People: a customer you add there is a contact here, in the same book",
+]
+
+# The foundational datamodels: a contact is kept in a book (a space: personal,
+# shared with named people, or public) or is its writer's own when in none.
+[uses]
+datamodels = ["book", "contact", "organisation"]
+
+# One tab: the books and the contacts in the chosen one down the left, with a
+# search over them; the open contact's card on the right. ?book= is all,
+# favourites, mine or a book's id; ?contact= opens one.
+[[screens]]
+id = "contacts"
+icon = "contacts"
+label = "Contacts"
+view = "contacts"
+model = "contact"
+compose = { action = "new", label = "New contact" }
+
+# The server's address book, there from the start: public, so everybody on
+# the server sees it and writes in it.
+[[datasets]]
+id = "shared"
+model = "book"
+seed = "once"
+scope = "public"
+records = [{ name = "Shared contacts" }]
+
+# -- actions -------------------------------------------------------------------------
+[[actions]]
+id = "new"
+label = "New contact"
+tone = "primary"
+description = "A contact in an address book, or your own when no book is chosen."
+[actions.fields]
+name = { kind = "string", required = true }
+book = { kind = "link", to = "book", label = "Address book", description = "Left empty, the contact is yours alone" }
+email = { kind = "email" }
+mobile = { kind = "phone" }
+phone = { kind = "phone" }
+company = { kind = "string" }
+role = { kind = "string", label = "Job title" }
+
+[[actions]]
+id = "favourite"
+label = "Favourite"
+on = "contact"
+description = "Puts the contact among your favourites, or takes them out when they are one."
+
+[[actions]]
+id = "move"
+label = "Move to another book"
+on = "contact"
+description = "Moves the contact to another address book, or makes them yours alone."
+[actions.fields]
+book = { kind = "link", to = "book", label = "Address book", description = "Left empty, the contact is yours alone" }
+
+[[actions]]
+id = "new-book"
+label = "New address book"
+description = "An address book for some people to keep together: yours alone, or shared with the people you name."
+[actions.fields]
+name = { kind = "string", required = true }
+people = { kind = "string", label = "Shared with", suggest = "people", description = "Left empty, the book is yours alone" }
+
+[[actions]]
+id = "import"
+label = "Import vCards"
+timeout = "1m"
+busy = "Importing contacts"
+description = "Contacts from a phone, Google or Outlook: paste their vCards, one or many, and each becomes a contact."
+[actions.fields]
+vcards = { kind = "text", required = true, label = "vCards", description = "The text of a .vcf file: BEGIN:VCARD … END:VCARD, as many as you like" }
+book = { kind = "link", to = "book", label = "Address book", description = "Left empty, they are yours alone" }
+
+[[screenshots]]
+id = "contacts"
+caption = "Everybody in one list, with the server's Shared contacts and your own; the open contact beside it"
