@@ -59,7 +59,7 @@ shows up here, and *Shared contacts* there.
 | Code | `quill.py`, in the sandbox, as whoever uses it; reaches nothing outside |
 
 Needs Cloudmorrow with the `contacts` icon and contacts in Mail's To box
-(the release after v0.104), and the datamodels release with `contact` v3.
+(v0.113.0 or later), and the datamodels release with `contact` v3.
 
 ## Working on it
 
